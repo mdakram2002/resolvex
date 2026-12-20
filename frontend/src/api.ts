@@ -29,7 +29,10 @@ export interface Ticket {
   updated_at: string;
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
+const DEFAULT_API_BASE = import.meta.env.DEV
+  ? "http://localhost:8000/api/v1"
+  : "https://resolvex-xxff.onrender.com/api/v1";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, "");
 const TOKEN_KEY = "resolvex_token";
 const USER_KEY = "resolvex_user";
 

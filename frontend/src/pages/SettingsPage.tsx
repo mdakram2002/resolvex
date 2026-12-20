@@ -1,0 +1,13 @@
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import { api } from "../api";
+import { useAsync } from "../hooks/useAsync";
+import { ErrorNotice, Loading, PageFrame, Pill, SectionHeading } from "../components/ui";
+
+export default function SettingsPage() {
+  const { data, error, loading, refresh } = useAsync(() => api<Record<string, { mode: string; configured: boolean; provider: string }>>("/integrations/status"), []);
+  return <PageFrame><SectionHeading eyebrow="SYSTEM SETTINGS" title="Integrations" action={<button className="button button-secondary" onClick={() => void refresh()}>Refresh status</button>} />
+    <div className="integration-banner"><div className="quick-icon blue-icon"><ShieldCheck size={20} /></div><div><strong>Credentials stay on the server.</strong><span>Configure secrets in the backend environment file. They are never exposed to this browser or returned by the status API.</span></div></div>
+    {error && <ErrorNotice>{error}</ErrorNotice>}{loading ? <Loading /> : <div className="integration-grid">{Object.values(data ?? {}).map(item => <section className="panel integration-card" key={item.provider}><div className="integration-card-top"><span className="ibm-mark">IBM</span><Pill tone={item.mode === "live" ? "green" : "amber"}>{item.mode === "live" ? "Live connection configured" : "Local mock adapter"}</Pill></div><h2>{item.provider}</h2><p>{item.provider.includes("Assistant") ? "Conversation intent and responses from the configured Assistant v2 runtime, with a local sensitive-data guard." : "Service-request workflows sent to the exact tenant-specific execution URL configured by the operator."}</p><div className="integration-details"><span><span className={`status-dot ${item.configured ? "status-live" : ""}`} />{item.configured ? "Credentials and endpoint configured" : "Credentials not configured"}</span><span>{item.mode === "live" ? "Remote calls enabled" : "No remote calls are made"}</span></div></section>)}</div>}
+    <section className="panel integration-doc"><div className="eyebrow">SETUP NOTES</div><h2>Turn on a verified IBM connection</h2><p>Set service credentials in the backend <code>.env</code>, restart the API, and confirm the status changes here. For Orchestrate, enter the complete workflow invocation URL supplied by your instance/API documentation; this app does not guess an endpoint path.</p><div className="doc-links"><a href="https://cloud.ibm.com/apidocs/assistant-v2" target="_blank" rel="noreferrer">Assistant v2 API docs <ArrowUpRight size={14} /></a><a href="https://www.ibm.com/docs/en/watsonx/watson-orchestrate/current?topic=api-getting-endpoint" target="_blank" rel="noreferrer">Orchestrate endpoint docs <ArrowUpRight size={14} /></a></div></section>
+  </PageFrame>;
+}

@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "local-development-secret-change-before-deployment"
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 60
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,https://resolvex-banking.vercel.app"
     bootstrap_admin_email: str = ""
     bootstrap_admin_password: str = ""
     ibm_assistant_url: str = ""

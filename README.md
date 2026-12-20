@@ -70,7 +70,17 @@ Requirements: Python 3.11+, Node.js 20+, and PostgreSQL 15+ (or use Compose).
 5. Open `http://localhost:5173` for the public product home page. Visitors can choose **Explore the demo**, **Sign in**, or **Create account**. The demo opens the customer dashboard with fictional sample requests and assistant access; guest sessions are read only. To submit requests, create a customer account. The bootstrap administrator can sign in using `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`; an administrator provisions agent accounts through `POST /api/v1/agents`.
 6. API documentation is at `http://localhost:8000/docs`; health check is `http://localhost:8000/health`.
 
-The frontend defaults to `http://localhost:8000/api/v1`. Override it at build time with `VITE_API_BASE_URL`.
+In local development the frontend defaults to `http://localhost:8000/api/v1`; production builds default to the configured Render API. Override either at build time with `VITE_API_BASE_URL`.
+
+## Vercel and Render deployment
+
+The production frontend is hosted at `https://resolvex-banking.vercel.app` and uses `https://resolvex-xxff.onrender.com/api/v1` for the API.
+
+1. In the Render API service, set `CORS_ORIGINS` to `https://resolvex-banking.vercel.app` (add any custom frontend domains as comma-separated origins) and ensure the service has its production database URL and a unique `JWT_SECRET`.
+2. In Vercel, set the Production environment variable `VITE_API_BASE_URL` to `https://resolvex-xxff.onrender.com/api/v1`. This value is embedded during the frontend build, so redeploy after changing it.
+3. Check `https://resolvex-xxff.onrender.com/health` returns `{"status":"ok","service":"resolvex-api"}`, then use **Explore the demo** on the deployed frontend.
+
+The frontend has a production API fallback for this Render host when `VITE_API_BASE_URL` is unset. The explicit Vercel setting is still recommended so the deployment target is visible in project configuration. A Render `503` indicates the API service itself is unavailable; frontend URL or CORS changes cannot repair a stopped or failed backend deployment.
 
 ## Docker Compose
 
