@@ -44,6 +44,28 @@ def test_customer_cannot_provision_support_agents(client, customer_token):
     assert response.status_code == 403
 
 
+def test_guest_gets_seeded_read_only_demo(client):
+    guest = client.post("/api/v1/auth/guest")
+    assert guest.status_code == 200
+    assert guest.json()["user"]["is_guest"] is True
+    headers = {"Authorization": f"Bearer {guest.json()['access_token']}"}
+
+    sample_requests = client.get("/api/v1/requests", headers=headers)
+    assert sample_requests.status_code == 200
+    assert len(sample_requests.json()) == 3
+    assert all(item["customer_name"] == "ResolveX Guest" for item in sample_requests.json())
+
+    denied = client.post("/api/v1/requests", headers=headers, json={
+        "category": "Refund",
+        "description": "A guest cannot create a persisted sample ticket.",
+    })
+    assert denied.status_code == 403
+
+    repeated = client.post("/api/v1/auth/guest")
+    assert repeated.status_code == 200
+    assert len(client.get("/api/v1/requests", headers=headers).json()) == 3
+
+
 def test_request_validation_and_sensitive_data_filter(client, customer_token):
     headers = {"Authorization": f"Bearer {customer_token}"}
     invalid_category = client.post("/api/v1/requests", headers=headers, json={

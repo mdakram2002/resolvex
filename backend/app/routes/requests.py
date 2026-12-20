@@ -41,6 +41,8 @@ async def create_request(
     db: Session = Depends(get_db),
     user: User = Depends(require_roles(Role.customer)),
 ):
+    if user.is_guest:
+        raise HTTPException(status_code=403, detail="Guest demo access is read-only. Create an account to submit requests.")
     categories = {
         "Failed Transaction", "Refund", "Card Issue", "Account Service", "KYC Update", "Transaction Status"
     }

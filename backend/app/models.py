@@ -44,6 +44,10 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     requests: Mapped[list["ServiceRequest"]] = relationship(back_populates="customer", foreign_keys="ServiceRequest.customer_id")
 
+    @property
+    def is_guest(self) -> bool:
+        return self.email == "guest@demo.resolvex"
+
 
 class ServiceRequest(Base):
     __tablename__ = "service_requests"

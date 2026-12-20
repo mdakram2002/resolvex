@@ -7,6 +7,8 @@ ResolveX is a portfolio demonstration of a banking service-request workflow: cus
 ## What works today
 
 - Email/password registration and login, Argon2 password hashing, signed JWTs, and customer/agent/administrator authorization.
+- One-click guest demo access with fictional, preloaded sample requests; guest sessions are read only and cannot create or update tickets.
+- Public product landing page at `/` with direct demo, sign-in, and registration entry points.
 - Customer ticket creation and private request history; agent queue, status/priority/assignment and resolution notes; administrator analytics, audit log, and agent provisioning.
 - Six request categories, priority/status tracking, workflow execution history, and persisted audit events.
 - A local rules-based assistant that classifies common request intents and applies a sensitive-input guard. It is labelled **Local demo** and is not a generative model.
@@ -65,7 +67,7 @@ Requirements: Python 3.11+, Node.js 20+, and PostgreSQL 15+ (or use Compose).
    npm run dev
    ```
 
-5. Open `http://localhost:5173`. Register a customer. The bootstrap administrator can sign in using `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`; an administrator provisions agent accounts through `POST /api/v1/agents`.
+5. Open `http://localhost:5173` for the public product home page. Visitors can choose **Explore the demo**, **Sign in**, or **Create account**. The demo opens the customer dashboard with fictional sample requests and assistant access; guest sessions are read only. To submit requests, create a customer account. The bootstrap administrator can sign in using `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`; an administrator provisions agent accounts through `POST /api/v1/agents`.
 6. API documentation is at `http://localhost:8000/docs`; health check is `http://localhost:8000/health`.
 
 The frontend defaults to `http://localhost:8000/api/v1`. Override it at build time with `VITE_API_BASE_URL`.
@@ -128,6 +130,7 @@ All application endpoints are under `/api/v1`.
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | POST | `/auth/register`, `/auth/login` | Public | Customer registration and login |
+| POST | `/auth/guest` | Public | Start a read-only guest tour with fictional sample tickets |
 | GET | `/auth/me` | Authenticated | Current user |
 | POST | `/requests` | Customer | Validate/create request and start adapter |
 | GET | `/requests`, `/requests/{ticket_id}` | Authenticated | Own tickets, or agent/admin queue |

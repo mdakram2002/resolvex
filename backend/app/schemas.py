@@ -21,6 +21,7 @@ class UserOut(BaseModel):
     name: str
     email: EmailStr
     role: Role
+    is_guest: bool = False
     model_config = ConfigDict(from_attributes=True)
 
 
